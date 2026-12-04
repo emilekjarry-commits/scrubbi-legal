@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrubbi — TikTok Connect</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fcfcfb;
+    --text: #16181c;
+    --text-muted: #5b6066;
+    --border: #e4e2dc;
+    --accent: #2a78d6;
+    --good: #0ca30c;
+    --bad: #d03b3b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, "Segoe UI", system-ui, sans-serif;
+    padding: 24px;
+  }
+  main { max-width: 480px; width: 100%; text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p.sub { color: var(--text-muted); font-size: 14px; margin: 0 0 24px; }
+  .code-box {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; word-break: break-all;
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+    margin-bottom: 16px; user-select: all;
+  }
+  button {
+    font: inherit; font-size: 15px; font-weight: 600; padding: 10px 20px; border-radius: 8px;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer;
+  }
+  button:active { opacity: 0.85; }
+  .status { margin-top: 12px; font-size: 13px; color: var(--good); min-height: 18px; }
+  .error-box {
+    background: #fff; border: 1px solid var(--bad); border-left: 4px solid var(--bad); border-radius: 10px;
+    padding: 16px; text-align: left; font-size: 14px; color: var(--text);
+  }
+  .error-box b { color: var(--bad); }
+  footer { margin-top: 28px; font-size: 12px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<main>
+  <div id="content">
+    <h1>Loading…</h1>
+  </div>
+  <footer>Scrubbi — TikTok connection helper</footer>
+</main>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const error = params.get('error');
+  const errorDescription = params.get('error_description');
+  const content = document.getElementById('content');
+
+  if (code) {
+    content.innerHTML = `
+      <h1>Here's your code</h1>
+      <p class="sub">Copy this, then switch back to the Scrubbi dashboard and paste it into the TikTok panel.</p>
+      <div class="code-box" id="codeBox">${code.replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</div>
+      <button id="copyBtn">Copy code</button>
+      <div class="status" id="status"></div>
+    `;
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        document.getElementById('status').textContent = '✓ Copied — switch back to the dashboard now.';
+      } catch {
+        document.getElementById('status').textContent = 'Could not auto-copy — select the code above and copy it manually (⌘C).';
+      }
+    });
+  } else if (error) {
+    content.innerHTML = `
+      <h1>TikTok didn't send a code</h1>
+      <div class="error-box">
+        <b>${error.replace(/[&<>]/g, (c) => ({'&':'&lt;','<':'&lt;','>':'&gt;'}[c]))}</b>
+        ${errorDescription ? '<p>' + errorDescription.replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</p>' : ''}
+      </div>
+      <p class="sub" style="margin-top:16px">Go back to the dashboard and click "Connect TikTok" again.</p>
+    `;
+  } else {
+    content.innerHTML = `
+      <h1>Nothing to show here</h1>
+      <p class="sub">This page only shows something useful right after TikTok redirects you here during the "Connect TikTok" step. If you're seeing this directly, go back to the Scrubbi dashboard and click "Connect TikTok" to start over.</p>
+    `;
+  }
+</script>
+</body>
+</html>
